@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="T2" DTS:DTSID="{PKG}" DTS:ExecutableType="Microsoft.Package">
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[ConfigConnection]"
+      DTS:CreationName="OLEDB" DTS:DTSID="{EB751A21-60C6-4BD9-AF00-8F743F8FA2FD}"
+      DTS:ObjectName="ConfigConnection">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectionString="Data Source=(local);Initial Catalog=msdb;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\LOOP" DTS:ObjectName="LOOP"
+      DTS:ExecutableType="STOCK:FOREACHLOOP">
+      <DTS:Executables>
+        <DTS:Executable DTS:refId="Package\LOOP\SEQ" DTS:ObjectName="SEQ"
+          DTS:ExecutableType="STOCK:SEQUENCE">
+          <DTS:Executables>
+            <DTS:Executable DTS:refId="Package\LOOP\SEQ\DFT" DTS:ObjectName="DFT"
+              DTS:ExecutableType="Microsoft.Pipeline" />
+          </DTS:Executables>
+        </DTS:Executable>
+        <DTS:Executable DTS:refId="Package\LOOP\SQLProc" DTS:ObjectName="SQLProc"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask">
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:SqlStatementSource="{ call [dbo].[sp_log] ( ? ) }"
+              SQLTask:Connection="{EB751A21-60C6-4BD9-AF00-8F743F8FA2FD}"
+              xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint DTS:From="Package\LOOP\SEQ" DTS:To="Package\LOOP\SQLProc"
+          DTS:Value="2" DTS:EvalOp="3" DTS:Expression="@[User::LoggingLevel]&gt;=1" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+  </DTS:Executables>
+</DTS:Executable>
